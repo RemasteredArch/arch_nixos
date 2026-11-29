@@ -29,6 +29,10 @@ args@{
         efi.canTouchEfiVariables = true;
     };
 
+    # Use the latest stable Kernel release, as opposed to the default behavior of using LTS
+    # versions.
+    boot.kernelPackages = pkgs.linuxPackages_latest;
+
     boot.plymouth = {
         enable = true;
         theme = "blahaj";
