@@ -60,6 +60,7 @@ in
 
         home-manager.extraSpecialArgs = {
             inherit cfg;
+            inherit inputs;
         };
 
         # Allow specific unfree packages to be installed.

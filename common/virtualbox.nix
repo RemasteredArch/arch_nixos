@@ -1,6 +1,7 @@
 {
     pkgs,
     vbox-users,
+    ...
 }:
 {
     virtualisation.virtualbox.host.enable = true;
