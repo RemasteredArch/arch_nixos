@@ -54,6 +54,7 @@ in
             act
             gdb
             hyperfine
+            entr
             (neovim.overrideAttrs (prevAttrs: {
                 runtimeDeps = prevAttrs.runtimeDeps ++ [
                     gcc
@@ -108,6 +109,7 @@ in
             fzf
             jq
             ripgrep
+            tokei
 
             # Compression and encryption
             gnupg
@@ -116,6 +118,7 @@ in
 
             # Utilities
             bc
+            dig
             tealdeer
 
             # Fun
