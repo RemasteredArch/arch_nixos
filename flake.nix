@@ -2,7 +2,7 @@
     description = "My NixOS configurations";
 
     inputs = {
-        nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+        nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
         nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
         nixvim = {
             url = "github:nix-community/nixvim";
