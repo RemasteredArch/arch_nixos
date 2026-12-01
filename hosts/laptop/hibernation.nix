@@ -1,6 +1,12 @@
 # Configures sleeping (suspending to memory) and hibernation (suspending to disk).
 #
 # Based off of <https://nixos.wiki/wiki/Hibernation>.
+{
+    config,
+    lib,
+    ...
+}:
+
 let
     # See <https://www.mankier.com/5/systemd-sleep.conf#Description>.
     systemdSleepModes = {
@@ -38,6 +44,12 @@ let
         # above modes.
         memSleep = "mem";
     };
+    gnomePowerKeyActions = {
+        suspend = "suspend";
+        interactivePowerOff = "interactive";
+        hibernate = "hibernate";
+        ignore = "nothing";
+    };
 
     lidBehavior = systemdPowerActions.suspendThenHibernate;
     # Prefer to suspend-to-idle, a strictly software-based approach that avoids the commonly poor
@@ -55,6 +67,9 @@ let
 in
 {
     services.logind.settings.Login = {
+        # Does nothing when GNOME is running. When that occurs, the dconf setting
+        # `/org/gnome/settings-daemon/plugins/power/power-button-action` controls this behavior
+        # instead.
         PowerKey = systemdPowerActions.hibernate;
         PowerKeyLongPress = systemdPowerActions.poweroff;
         HandleLidSwitch = lidBehavior;
@@ -77,4 +92,15 @@ in
         # What, exactly, "suspending to memory" means.
         MemorySleepMode = memorySleepMode;
     };
+
+    programs.dconf.profiles.user.databases = lib.mkIf config.services.laptop.gnome.enable [
+        {
+            lockAll = true;
+            settings = {
+                "org/gnome/settings-daemon/plugins/power" = {
+                    power-button-action = gnomePowerKeyActions.hibernate;
+                };
+            };
+        }
+    ];
 }
