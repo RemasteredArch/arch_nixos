@@ -160,7 +160,6 @@ in
                     vlc
                     wezterm
                     wl-clipboard
-                    caffeine-ng
 
                     wine64Packages.waylandFull
 
