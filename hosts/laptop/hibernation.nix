@@ -39,7 +39,7 @@ let
         memSleep = "mem";
     };
 
-    lidBehavior = systemdPowerActions.ignore;
+    lidBehavior = systemdPowerActions.suspendThenHibernate;
     # Prefer to suspend-to-idle, a strictly software-based approach that avoids the commonly poor
     # support for S3 ("deep") sleep. The same state as Windows Modern Standby, though Linux doesn't
     # make use of the wake-on-network features that cause Windows Modern Standby's notorious issues.
