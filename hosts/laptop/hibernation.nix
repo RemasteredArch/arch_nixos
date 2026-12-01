@@ -2,8 +2,44 @@
 #
 # Based off of <https://nixos.wiki/wiki/Hibernation>.
 let
-    # You would want `"suspend-then-hibernate"` for a functioning device.
-    lidBehavior = "ignore";
+    # See <https://www.mankier.com/5/systemd-sleep.conf#Description>.
+    systemdSleepModes = {
+        suspend = "suspend";
+        hibernate = "hibernate";
+        hybridSleep = "hybrid-sleep";
+        suspendThenHibernate = "suspend-then-hibernate";
+    };
+    # See <https://www.mankier.com/5/logind.conf#Options-HandlePowerKey>.
+    systemdPowerActions = systemdSleepModes // {
+        ignore = "ignore";
+        poweroff = "poweroff";
+        reboot = "reboot";
+        halt = "halt";
+        kexec = "kexec";
+        sleep = "sleep";
+        lock = "lock";
+        factoryReset = "factory-reset";
+        secureAttentionKey = "secure-attention-key";
+    };
+    # See the `/sys/power/mem_sleep` section of
+    # <https://docs.kernel.org/admin-guide/pm/sleep-states.html#basic-sysfs-interfaces-for-system-suspend-and-hibernation>.
+    kernelSleepModes = {
+        suspendToIdle = "s2idle";
+        standby = "shallow";
+        suspendToRam = "deep";
+    };
+    # See the `/sys/power/state` section of
+    # <https://docs.kernel.org/admin-guide/pm/sleep-states.html#basic-sysfs-interfaces-for-system-suspend-and-hibernation>.
+    kernelPowerStates = {
+        hibernation = "disk";
+        suspendToIdle = "freeze";
+        standby = "standby";
+        # Defer to the defined sleep mode (`/sys/power/mem_sleep`), which may actually be one of the
+        # above modes.
+        memSleep = "mem";
+    };
+
+    lidBehavior = systemdPowerActions.ignore;
     # Prefer to suspend-to-idle, a strictly software-based approach that avoids the commonly poor
     # support for S3 ("deep") sleep. The same state as Windows Modern Standby, though Linux doesn't
     # make use of the wake-on-network features that cause Windows Modern Standby's notorious issues.
@@ -15,12 +51,12 @@ let
     #
     # - <https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate>
     # - <https://docs.kernel.org/admin-guide/pm/sleep-states.html#basic-sysfs-interfaces-for-system-suspend-and-hibernation>
-    memorySleepMode = "s2idle";
+    memorySleepMode = kernelSleepModes.suspendToIdle;
 in
 {
     services.logind.settings.Login = {
-        PowerKey = "hibernate";
-        PowerKeyLongPress = "poweroff";
+        PowerKey = systemdPowerActions.hibernate;
+        PowerKeyLongPress = systemdPowerActions.poweroff;
         HandleLidSwitch = lidBehavior;
         # I don't think this does anything.
         LidSwitch = lidBehavior;
@@ -36,8 +72,9 @@ in
         HibernateDelaySec = "60m";
 
         # Initially suspend to memory.
-        SuspendState = "mem";
+        SuspendState = kernelPowerStates.memSleep;
 
+        # What, exactly, "suspending to memory" means.
         MemorySleepMode = memorySleepMode;
     };
 }
