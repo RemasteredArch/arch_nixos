@@ -3,6 +3,7 @@
 # Based off of <https://nixos.wiki/wiki/Hibernation>.
 {
     config,
+    pkgs,
     lib,
     ...
 }:
@@ -103,4 +104,16 @@ in
             };
         }
     ];
+
+    # Work around the Wi-Fi card in the laptop not waking back up correctly after sleeping.
+    systemd.services.wifi-resume = {
+        enable = true;
+        description = "Restart NetworkManager after resuming from suspend";
+        after = [ "suspend.target" ];
+        serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${pkgs.networkmanager}/bin/nmcli radio wifi on";
+        };
+        wantedBy = [ "suspend.target" ];
+    };
 }
