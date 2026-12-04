@@ -98,7 +98,7 @@ in
             };
 
             interfaces.${internalIf} = {
-                useDHCP = true;
+                useDHCP = false;
 
                 ipv4.addresses = [
                     {
