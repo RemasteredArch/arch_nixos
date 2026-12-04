@@ -7,11 +7,10 @@
 
 let
     cfg = config.services.networking;
-    internalIf = "add-eth";
+    internalIf = "ob-eth";
     internalIp = "192.168.68.208";
-    externalIf = "ob-eth";
+    externalIf = "add-eth";
     externalIp = "192.168.68.209";
-
 in
 {
     options.services.networking = {
