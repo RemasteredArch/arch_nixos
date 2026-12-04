@@ -40,6 +40,13 @@ in
             '';
             default = true;
         };
+        useLocalDnsServer = lib.mkOption {
+            type = lib.types.bool;
+            description = ''
+                Whether this device should submit DNS queries to its own DNS server.
+            '';
+            default = cfg.dnsServer;
+        };
         configureStaticIpForExternalInterface = lib.mkOption {
             type = lib.types.bool;
             description = ''
@@ -56,6 +63,10 @@ in
             {
                 assertion = cfg.dhcpServer -> cfg.nat;
                 message = "DHCP server functionality may only be enabled alongside NAT routing";
+            }
+            {
+                assertion = cfg.useLocalDnsServer -> cfg.dnsServer;
+                message = "Local queries can only be handled by the DNS server if it is enabled";
             }
         ];
 
@@ -92,6 +103,17 @@ in
             enableIPv6 = false;
 
             useDHCP = true;
+
+            nameservers =
+                if cfg.useLocalDnsServer then
+                    [ "127.0.0.1" ]
+                else
+                    [
+                        "9.9.9.9"
+                        "1.1.1.1"
+                        "8.8.8.8"
+                    ];
+            resolvconf.useLocalResolver = cfg.useLocalDnsServer;
 
             interfaces.${externalIf} = {
                 useDHCP = true;
@@ -192,6 +214,8 @@ in
                 # Don't forward reverse lookups for IP addresses in private IP ranges
                 # (192.168.0.0/16, 10.0.0.0/8, etc.)
                 bogus-priv = true;
+                # Do (or do not) configure dnsmasq as this device's DNS server.
+                resolveLocalQueries = cfg.useLocalDnsServer;
 
                 dnssec = true;
                 trust-anchor =
