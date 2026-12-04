@@ -115,6 +115,7 @@ in
 
             nat = {
                 enable = cfg.nat;
+                enableIPv6 = false;
                 externalInterface = externalIf;
                 internalInterfaces = [ internalIf ];
             };
