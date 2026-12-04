@@ -40,6 +40,15 @@ in
             '';
             default = true;
         };
+        configureStaticIpForExternalInterface = lib.mkOption {
+            type = lib.types.bool;
+            description = ''
+                Whether the interface considered external (`${externalIf}`) is granted a static IP
+                address ({`${externalIp}`}) in addition to its DHCP-granted address, or if it only
+                gets the address from DHCP.
+            '';
+            default = false;
+        };
     };
 
     config = {
@@ -87,7 +96,7 @@ in
             interfaces.${externalIf} = {
                 useDHCP = true;
 
-                ipv4.addresses = [
+                ipv4.addresses = lib.mkIf cfg.configureStaticIpForExternalInterface [
                     {
                         address = externalIp;
                         prefixLength = 22;
