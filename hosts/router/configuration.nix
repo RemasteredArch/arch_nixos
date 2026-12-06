@@ -75,6 +75,7 @@
         settings = {
             PermitRootLogin = "no";
             AllowUsers = [ "arch" ];
+            PasswordAuthentication = false;
         };
         # Only trust SSH keys explicitly added by this configuration, not those found in
         # `~/.ssh/authorized_keys`.
