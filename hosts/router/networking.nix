@@ -56,6 +56,15 @@ in
             '';
             default = false;
         };
+        tailscale = {
+            enable = lib.mkOption {
+                type = lib.types.bool;
+                description = ''
+                    Whether to enable Tailscale.
+                '';
+                default = true;
+            };
+        };
     };
 
     config = {
@@ -159,6 +168,8 @@ in
                 {
                     enable = true;
 
+                    trustedInterfaces = opt cfg.tailscale.enable config.services.tailscale.interfaceName;
+
                     allowedTCPPorts = [
                         22 # Used by OpenSSH.
                     ]
@@ -168,7 +179,9 @@ in
                         5353 # Used by Avahi for mDNS/DNS-SD.
                     ]
                     ++ opt cfg.dhcpServer 67
-                    ++ opt cfg.dnsServer 53;
+                    ++ opt cfg.dnsServer 53
+                    ++ opt cfg.tailscale.enable config.services.tailscale.port;
+
                 };
 
             nftables = {
@@ -308,5 +321,21 @@ in
                 listen_addresses = [ "127.0.0.1:5354" ];
             };
         };
+
+        # Don't wait for network connectivity to finish booting.
+        systemd.network.wait-online.enable = false;
+        boot.initrd.systemd.network.wait-online.enable = false;
+
+        services.tailscale = lib.mkIf cfg.tailscale.enable {
+            enable = true;
+        };
+
+        # Make Tailscale natively use nftables instead of iptables.
+        #
+        # This environment variable method is temporary:
+        # <https://tailscale.com/docs/features/firewall-mode>.
+        systemd.services.tailscaled.serviceConfig.Environment = lib.mkIf cfg.tailscale.enable [
+            "TS_DEBUG_FIREWALL_MODE=nftables"
+        ];
     };
 }
