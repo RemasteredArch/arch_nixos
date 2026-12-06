@@ -48,6 +48,11 @@ sudo passwd arch
 
 # On `loaner-laptop` and `laptop`, the default is to allow you to use a custom Neovim configuration.
 git clone 'https://github.com/RemasteredArch/nvim-config' "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+
+# For devices configured with Tailscale, log in.
+sudo tailscale login
+# And accept subnet routes.
+sudo tailscale set --accept-routes
 ```
 
 - To install NixOS-WSL, see:
@@ -162,6 +167,13 @@ ssh arch@192.168.68.209
 
 # From the Pi, set the password for `arch`. Set it to whatever you wish.
 passwd
+
+# Log into and configure Tailscale.
+sudo tailscale login
+# Allow other devices in the tailnet to to connect to the device using SSH.
+sudo tailscale set --ssh
+# Allow other devices in the tailnet to transparently access this network.
+sudo tailscale set --advertise-routes=192.168.68.0/22
 ```
 
 ## License
