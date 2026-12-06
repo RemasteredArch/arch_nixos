@@ -170,18 +170,34 @@ in
 
                     trustedInterfaces = opt cfg.tailscale.enable config.services.tailscale.interfaceName;
 
-                    allowedTCPPorts = [
-                        22 # Used by OpenSSH.
-                    ]
-                    ++ opt cfg.dnsServer 53;
-                    allowedUDPPorts = [
-                        9 # Used for Wake on LAN.
-                        5353 # Used by Avahi for mDNS/DNS-SD.
-                    ]
-                    ++ opt cfg.dhcpServer 67
-                    ++ opt cfg.dnsServer 53
-                    ++ opt cfg.tailscale.enable config.services.tailscale.port;
+                    # Block ports quietly opened by services in this configuration.
+                    allowedTCPPorts = lib.mkForce [ ];
+                    allowedUDPPorts = lib.mkForce [ ];
 
+                    interfaces = {
+                        # Don't allow anything but SSH to the external interface.
+                        #
+                        # Note that in my current application, this router isn't actually hooked up
+                        # directly to the Internet. If this is actually hook up to the Internet, you
+                        # should probably disable this too. Ideally, nothing gets exposed, any
+                        # access you need should be done with Tailscale.
+                        ${externalIf}.allowedTCPPorts = [ 22 ];
+
+                        # Open all sorts of things to the local network.
+                        ${internalIf} = {
+                            allowedTCPPorts = [
+                                22 # Used by OpenSSH.
+                            ]
+                            ++ opt cfg.dnsServer 53;
+                            allowedUDPPorts = [
+                                9 # Used for Wake on LAN.
+                                5353 # Used by Avahi for mDNS/DNS-SD.
+                            ]
+                            ++ opt cfg.dhcpServer 67
+                            ++ opt cfg.dnsServer 53
+                            ++ opt cfg.tailscale.enable config.services.tailscale.port;
+                        };
+                    };
                 };
 
             nftables = {
