@@ -60,9 +60,11 @@
 
     environment.systemPackages = with pkgs; [
         vim
+        neovim
 
-        wget
         curl
+        dig
+        wget
 
         htop
         btop
