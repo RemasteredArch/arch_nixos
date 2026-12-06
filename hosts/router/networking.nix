@@ -160,7 +160,6 @@ in
                 internalInterfaces = [ internalIf ];
             };
 
-            # No open ports by default, only open ports on internal interfaces.
             firewall =
                 let
                     opt = lib.lists.optional;
@@ -318,8 +317,19 @@ in
         services.dnscrypt-proxy = {
             enable = cfg.dnsServer;
             settings = {
-                # Use Cloudflare DNS.
-                server_names = [ "cloudflare" ];
+                # Use either Quad9 or Cloudflare DNS, whichever has lower latency.
+                #
+                # The Quad9 DNS is specifically their DNSCrypt-protected IPv4 DNS with malicious
+                # domain filtering and ECS. ECS (EDNS Client-Subnet) is less private but provides
+                # more optimal routing to CDNs.
+                #
+                # The Cloudflare DNS is also private (though I trust them less) and
+                # malware-filtering (this I trust them on, though). As of writing, DNSCrypt is
+                # connecting to it using DNS over HTTP (DoH).
+                server_names = [
+                    "quad9-dnscrypt-ip4-filter-ecs-pri"
+                    "cloudflare-security"
+                ];
 
                 # Traditional DNS providers used to fetch the list of encrypted providers.
                 bootstrap_resolvers = [
