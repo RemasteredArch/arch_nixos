@@ -194,6 +194,8 @@ in
         # Provides DHCP and DNS, if requested to do so.
         services.dnsmasq = {
             enable = cfg.dhcpServer || cfg.dnsServer;
+            # Do (or do not) configure dnsmasq as this device's DNS server.
+            resolveLocalQueries = cfg.useLocalDnsServer;
             # Every long-form CLI option of dnsmasq, without the proceeding `--`.
             settings = {
                 # The network interface to serve on.
@@ -227,8 +229,6 @@ in
                 # Don't forward reverse lookups for IP addresses in private IP ranges
                 # (192.168.0.0/16, 10.0.0.0/8, etc.)
                 bogus-priv = true;
-                # Do (or do not) configure dnsmasq as this device's DNS server.
-                resolveLocalQueries = cfg.useLocalDnsServer;
 
                 dnssec = true;
                 trust-anchor =
