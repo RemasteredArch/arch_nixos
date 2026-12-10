@@ -141,7 +141,7 @@ let
         let
             ob-eth = {
                 name = "ob-eth";
-                mac = "74:56:3c:3a:19:06";
+                mac = "9c:6b:00:19:a3:a7";
                 ipv4 = "192.168.68.211";
             };
             physicalIfs = [
