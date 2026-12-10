@@ -7,10 +7,13 @@
 
 let
     cfg = config.services.networking;
-    internalIf = "ob-eth";
-    internalIp = "192.168.68.208";
-    externalIf = "add-eth";
-    externalIp = "192.168.68.209";
+
+    allAddrs = import ../../common/addresses.nix { inherit lib; };
+    addrs = allAddrs.router;
+    internalIfName = addrs.internalIf.name;
+    internalIp = addrs.internalIf.ipv4;
+    externalIfName = addrs.externalIf.name;
+    externalIp = addrs.externalIf.ipv4;
 in
 {
     options.services.networking = {
@@ -25,12 +28,19 @@ in
         };
         dhcpServer = lib.mkOption {
             type = lib.types.bool;
-            description = ''
-                Whether this device should be the authoritative DHCP server on the internal network.
-                Allocates addresses 192.168.68.2 through 192.168.68.199.
+            description =
+                let
+                    inherit (allAddrs.network.dhcpRange)
+                        first
+                        last
+                        ;
+                in
+                ''
+                    Whether this device should be the authoritative DHCP server on the internal
+                    network. Allocates addresses ${first} through ${last}.
 
-                This does nothing if {option}`services.networking.nat` is false.
-            '';
+                    This does nothing if {option}`services.networking.nat` is false.
+                '';
             default = cfg.nat;
         };
         dnsServer = lib.mkOption {
@@ -50,8 +60,8 @@ in
         configureStaticIpForExternalInterface = lib.mkOption {
             type = lib.types.bool;
             description = ''
-                Whether the interface considered external (`${externalIf}`) is granted a static IP
-                address ({`${externalIp}`}) in addition to its DHCP-granted address, or if it only
+                Whether the interface considered external (`${externalIfName}`) is granted a static
+                IP address (${externalIp}) in addition to its DHCP-granted address, or if it only
                 gets the address from DHCP.
             '';
             default = false;
@@ -79,24 +89,7 @@ in
             }
         ];
 
-        systemd.network.links = {
-            "10-on-board-ethernet" = {
-                matchConfig.PermanentMACAddress = "2c:cf:67:50:3d:bb";
-                linkConfig.Name = "ob-eth";
-            };
-            "11-add-on-ethernet" = {
-                matchConfig.PermanentMACAddress = "00:e0:4c:00:11:53";
-                linkConfig.Name = "add-eth";
-            };
-            "12-usb-ethernet" = {
-                matchConfig.PermanentMACAddress = "0c:37:96:77:8c:32";
-                linkConfig.Name = "usb-eth";
-            };
-            "15-on-board-wifi" = {
-                matchConfig.PermanentMACAddress = "ea:25:82:be:7e:b3";
-                linkConfig.Name = "ob-wlan";
-            };
-        };
+        systemd.network.links = addrs.systemdLinks;
 
         # Provides multicast DNS and DNS service discovery. Requires UDP port 5353 to be open.
         services.avahi.enable = true;
@@ -106,58 +99,47 @@ in
         };
 
         networking = {
-            hostName = "arch-router";
+            hostName = addrs.hostname;
 
             # IPv6 is a myth invented by big IANA to scare you into using DHCP!
             enableIPv6 = false;
 
             useDHCP = true;
 
-            nameservers =
-                if cfg.useLocalDnsServer then
-                    [ "127.0.0.1" ]
-                else
-                    [
-                        "9.9.9.9"
-                        "1.1.1.1"
-                        "8.8.8.8"
-                    ];
+            nameservers = if cfg.useLocalDnsServer then [ "127.0.0.1" ] else allAddrs.network.fallbackDns;
             resolvconf.useLocalResolver = cfg.useLocalDnsServer;
 
-            interfaces.${externalIf} = {
+            interfaces.${addrs.externalIf.name} = {
                 useDHCP = true;
 
                 ipv4.addresses = lib.mkIf cfg.configureStaticIpForExternalInterface [
                     {
-                        address = externalIp;
-                        prefixLength = 22;
+                        address = addrs.externalIf.ipv4;
+                        prefixLength = allAddrs.network.subnetPrefixLen;
                     }
                 ];
 
                 wakeOnLan.enable = true;
             };
 
-            interfaces.${internalIf} = {
+            interfaces.${internalIfName} = {
                 useDHCP = false;
 
                 ipv4.addresses = [
                     {
-                        address = internalIp;
-                        prefixLength = 22;
+                        address = externalIp;
+                        prefixLength = allAddrs.network.subnetPrefixLen;
                     }
                 ];
             };
 
-            hosts = {
-                "192.168.68.210" = [ "arch-laptop" ];
-                "192.168.68.211" = [ "arch-pc" ];
-            };
+            hosts = allAddrs.hostsFileEntries;
 
             nat = {
                 enable = cfg.nat;
                 enableIPv6 = false;
-                externalInterface = externalIf;
-                internalInterfaces = [ internalIf ];
+                externalInterface = externalIfName;
+                internalInterfaces = [ internalIfName ];
             };
 
             firewall =
@@ -180,10 +162,10 @@ in
                         # directly to the Internet. If this is actually hook up to the Internet, you
                         # should probably disable this too. Ideally, nothing gets exposed, any
                         # access you need should be done with Tailscale.
-                        ${externalIf}.allowedTCPPorts = [ 22 ];
+                        ${externalIfName}.allowedTCPPorts = [ 22 ];
 
                         # Open all sorts of things to the local network.
-                        ${internalIf} = {
+                        ${internalIfName} = {
                             allowedTCPPorts = [
                                 22 # Used by OpenSSH.
                             ]
@@ -214,28 +196,28 @@ in
             # Every long-form CLI option of dnsmasq, without the proceeding `--`.
             settings = {
                 # The network interface to serve on.
-                interface = internalIf;
+                interface = internalIfName;
                 # Only serve on the specified network interface.
                 bind-interfaces = true;
 
                 # Act as the authoritative (i.e., only) DHCP server on the network.
                 dhcp-authoritative = true;
                 # Ranges of IP addresses to allocate. An empty list disables dnsmasq's DHCP server.
-                dhcp-range = lib.lists.optionals cfg.dhcpServer [
-                    # Allocate 192.168.68.2 through 192.168.68.199 with default lease length.
-                    "192.168.68.2,192.168.68.199"
-                ];
+                dhcp-range =
+                    let
+                        inherit (allAddrs.network.dhcpRange)
+                            first
+                            last
+                            ;
+                    in
+                    lib.lists.optionals cfg.dhcpServer [ "${first},${last}" ];
                 # A full list of named options can be found with `dnsmasq --help dhcp`.
                 dhcp-option = [
                     "option:router,${internalIp}"
                     "option:dns-server,${internalIp}"
                 ];
                 # Static assignments.
-                dhcp-host = [
-                    "0c:37:96:77:8c:32,arch-laptop,192.168.68.210"
-                    "74:56:3c:3a:19:06,arch-pc,192.168.68.211"
-                    "9c:6b:00:19:a3:a7,arch-server,192.168.68.212"
-                ];
+                dhcp-host = allAddrs.dnsmasqStaticAssignments;
 
                 # Setting the port to 0 disables dnsmasq's DNS server.
                 port = lib.mkIf (!cfg.dnsServer) 0;
@@ -338,11 +320,7 @@ in
                 ];
 
                 # Traditional DNS providers used to fetch the list of encrypted providers.
-                bootstrap_resolvers = [
-                    "9.9.9.11:53"
-                    "1.1.1.1:53"
-                    "8.8.8.8:53"
-                ];
+                bootstrap_resolvers = map (addr: "${addr}:53") allAddrs.network.fallbackDns;
                 # Don't actually make request for IPv6 records.
                 block_ipv6 = true;
                 # Only use providers that support DNSSEC.

@@ -5,17 +5,19 @@
     ...
 }:
 
+let
+    cfg = config.services.laptop.networking;
+    allAddrs = import ../../common/addresses.nix { inherit lib; };
+    addrs = allAddrs.server;
+in
 {
-    systemd.network.links."10-ethernet" = {
-        matchConfig.PermanentMACAddress = "9c:6b:00:19:a3:a7";
-        linkConfig.Name = "eth";
-    };
+    systemd.network.links = addrs.systemdLinks;
 
     # Provides multicast DNS and DNS service discovery. Requires UDP port 5353 to be open.
     services.avahi.enable = true;
 
     networking = {
-        hostName = "arch-server";
+        hostName = addrs.hostname;
 
         firewall = {
             enable = true;
@@ -32,11 +34,11 @@
         enableIPv6 = false;
         useDHCP = false;
 
-        interfaces.eth = {
+        interfaces.ob-eth = {
             ipv4.addresses = [
                 {
-                    address = "192.168.68.212";
-                    prefixLength = 22;
+                    address = addrs.ob-eth.ipv4;
+                    prefixLength = allAddrs.network.subnetPrefixLen;
                 }
             ];
 
@@ -50,12 +52,9 @@
 
         defaultGateway = {
             address = "192.168.68.1";
-            interface = "eth";
+            interface = "ob-eth";
         };
 
-        hosts = {
-            "192.168.68.210" = [ "arch-laptop" ];
-            "192.168.68.211" = [ "arch-pc" ];
-        };
+        hosts = allAddrs.hostsFileEntries;
     };
 }
