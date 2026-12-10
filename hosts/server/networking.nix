@@ -6,7 +6,6 @@
 }:
 
 let
-    cfg = config.services.laptop.networking;
     allAddrs = import ../../common/addresses.nix { inherit lib; };
     addrs = allAddrs.server;
 in
@@ -45,14 +44,11 @@ in
             wakeOnLan.enable = true;
         };
 
-        nameservers = [
-            "75.75.75.75"
-            "76.76.76.76"
-        ];
+        nameservers = allAddrs.network.fallbackDns;
 
         defaultGateway = {
             address = "192.168.68.1";
-            interface = "ob-eth";
+            interface = addrs.ob-eth.name;
         };
 
         hosts = allAddrs.hostsFileEntries;
