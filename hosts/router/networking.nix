@@ -109,12 +109,12 @@ in
             nameservers = if cfg.useLocalDnsServer then [ "127.0.0.1" ] else allAddrs.network.fallbackDns;
             resolvconf.useLocalResolver = cfg.useLocalDnsServer;
 
-            interfaces.${addrs.externalIf.name} = {
+            interfaces.${externalIfName} = {
                 useDHCP = true;
 
                 ipv4.addresses = lib.mkIf cfg.configureStaticIpForExternalInterface [
                     {
-                        address = addrs.externalIf.ipv4;
+                        address = externalIp;
                         prefixLength = allAddrs.network.subnetPrefixLen;
                     }
                 ];
@@ -127,7 +127,7 @@ in
 
                 ipv4.addresses = [
                     {
-                        address = externalIp;
+                        address = internalIp;
                         prefixLength = allAddrs.network.subnetPrefixLen;
                     }
                 ];
