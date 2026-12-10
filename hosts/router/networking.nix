@@ -230,6 +230,12 @@ in
                     "option:router,${internalIp}"
                     "option:dns-server,${internalIp}"
                 ];
+                # Static assignments.
+                dhcp-host = [
+                    "0c:37:96:77:8c:32,arch-laptop,192.168.68.210"
+                    "74:56:3c:3a:19:06,arch-pc,192.168.68.211"
+                    "9c:6b:00:19:a3:a7,arch-server,192.168.68.212"
+                ];
 
                 # Setting the port to 0 disables dnsmasq's DNS server.
                 port = lib.mkIf (!cfg.dnsServer) 0;
