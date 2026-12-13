@@ -4,10 +4,6 @@
 }:
 
 {
-    imports = [
-        ./networking.nix
-    ];
-
     # Don't forget to set a password!
     users.users.arch = {
         initialPassword = "callslikecalls";
