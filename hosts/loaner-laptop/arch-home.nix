@@ -416,6 +416,8 @@ in
                     "x-scheme-handler/https" = browser;
                     "x-scheme-handler/about" = browser;
                     "x-scheme-handler/unknown" = browser;
+                    "application/pdf" = browser;
+                    "application/x-pdf" = browser;
                 }
             ))
         ];
