@@ -31,22 +31,22 @@
 
 ## Setup
 
-### `loaner-laptop`, `laptop`, and `server`
+### `wsl`, `laptop`, and `server`
 
 ```sh
 conf_dir="$HOME/dev/arch_nixos" # Or wherever else you want to put it.
 mkdir -p "$conf_dir"
 git clone 'https://github.com/RemasteredArch/arch_nixos' "$conf_dir"
-host=router # Or any other host.
+host=laptop # Or any other host.
 
 # For first installation of a NixOS-WSL install (subsequently use `switch`). Reboot afterwards.
-sudo nixos-rebuild boot --flake ".#$host"
+sudo nixos-rebuild boot --flake "$conf_dir#$host"
 # For all other hosts, including NixOS-WSL hosts after the initial `nixos-rebuild boot` and restart.
-sudo nixos-rebuild switch --flake ".#$host"
+sudo nixos-rebuild switch --flake "$conf_dir#$host"
 
 sudo passwd arch
 
-# On `loaner-laptop` and `laptop`, the default is to allow you to use a custom Neovim configuration.
+# On `wsl` and `laptop`, the default is to allow you to use a custom Neovim configuration.
 git clone 'https://github.com/RemasteredArch/nvim-config' "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 
 # For devices configured with Tailscale, log in.
@@ -69,7 +69,7 @@ sudo tailscale set --accept-routes
 
 #### Signing
 
-The `loaner-laptop` and `laptop` hosts are configured to sign Git commits,
+The `wsl` and `laptop` hosts are configured to sign Git commits,
 and expect there to be a certain secret key present in the GPG keyring.
 From an instance that already holds the secret key, export it like so:
 
@@ -77,8 +77,8 @@ From an instance that already holds the secret key, export it like so:
 gpg --export-secret-keys F1FC345F046EBB98 > RemasteredArch.asc
 ```
 
-Transfer this file to `loaner-laptop`/`laptop`,
-importing it on `loaner-laptop`/`laptop` like so:
+Transfer this file to `wsl`/`laptop`,
+importing it on `wsl`/`laptop` like so:
 
 ```sh
 gpg --import ./RemasteredArch.asc
@@ -136,7 +136,7 @@ Use whatever means you prefer to access the Pi,
 I used a [debug probe](https://www.raspberrypi.com/products/debug-probe/) to get a serial console
 but I assume that a monitor and keyboard work just fine too.
 This should give you a root shell without a password, use this to set a password for the `root` and `nixos` users.
-You'll also need to configure Ethernet networking, for which I used a static IP address (`ip addr add 192.168.68.209/22 dev end0`),
+You'll also need to configure Ethernet networking, for which I used a static IP address (`ip addr add 192.168.68.208/22 dev end0`),
 but you might be able to get away with DHCP, I'm not sure.
 It [cannot be a Wi-Fi connection](https://github.com/nix-community/nixos-anywhere/blob/92f82c5/README.md#prerequisites).
 
@@ -145,7 +145,7 @@ setting the password and IP address to whatever you assigned in the last step.
 
 ```sh
 password=whatever # This is _obviously_ insecure. Don't use a sensitive password for the installer!
-target_host=192.168.68.209
+target_host=192.168.68.208
 
 git clone 'https://github.com/RemasteredArch/arch_nixos'
 cd 'arch_nixos'
@@ -163,7 +163,7 @@ Shut it down again, remove the USB stick, then boot it up.
 
 ```sh
 # The default password is "callslikecalls".
-ssh arch@192.168.68.209
+ssh arch@192.168.68.208
 
 # From the Pi, set the password for `arch`. Set it to whatever you wish.
 passwd
@@ -185,7 +185,7 @@ This project, does, however, include code from other projects:
 
 - `pkgs/wslu/package.nix` contains MIT code adopted from Nixpkgs.
   See that file for more details.
-- `pkgs/wslu/fallback-conf-nix-store.diff` contains a patch of code license `GPL-3.0-or-later`.
+- `pkgs/wslu/fallback-conf-nix-store.diff` contains a patch of code licensed `GPL-3.0-or-later`.
   See [wslu](https://github.com/wslutilities/wslu) for more details.
 - `vm/qemu.nix` contains MIT code from [disko](https://github.com/nix-community/disko).
   See that file for more details.
