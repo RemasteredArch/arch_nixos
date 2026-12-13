@@ -81,7 +81,7 @@
                     ./hosts/router/raspberry-pi.nix
                     ./hosts/router/disko.nix
                     ./hosts/router/networking.nix
-                    ./hosts/router/configuration.nix
+                    ./common/hosts/server/configuration.nix
                 ];
             };
         };
