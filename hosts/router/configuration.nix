@@ -17,9 +17,13 @@
         ];
         packages = with pkgs; [
             bat
+            btop
+            curl
+            dig
             ethtool
             eza
             git
+            htop
             iperf
             jq
             net-tools
@@ -28,6 +32,7 @@
             tealdeer
             tmux
             unzip
+            wget
             zip
         ];
         openssh.authorizedKeys.keys = [
@@ -49,13 +54,6 @@
     environment.systemPackages = with pkgs; [
         vim
         neovim
-
-        curl
-        dig
-        wget
-
-        htop
-        btop
     ];
 
     services.openssh = {
