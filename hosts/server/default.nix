@@ -29,5 +29,5 @@
         fsType = "ext4";
     };
 
-    time.timeZone = "America/Los_Angeles";
+    virtualisation.docker.enable = true;
 }
