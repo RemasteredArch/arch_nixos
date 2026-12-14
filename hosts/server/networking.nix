@@ -44,7 +44,7 @@ in
             wakeOnLan.enable = true;
         };
 
-        nameservers = allAddrs.network.fallbackDns;
+        nameservers = [ allAddrs.router.primaryEthernetIf.ipv4 ];
 
         defaultGateway = {
             address = "192.168.68.1";
