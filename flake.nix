@@ -90,6 +90,7 @@
                     ./hosts/router/disko.nix
                     ./hosts/router/networking.nix
                     ./common/hosts/server/configuration.nix
+                    { services.networking.dhcpServer = false; }
                 ];
             };
         };

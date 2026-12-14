@@ -123,7 +123,7 @@ in
             };
 
             interfaces.${internalIfName} = {
-                useDHCP = false;
+                useDHCP = true;
 
                 ipv4.addresses = [
                     {
