@@ -71,6 +71,14 @@
                 ];
             };
 
+            nixosConfigurations.server = inputs.nixpkgs.lib.nixosSystem {
+                system = "x86_64-linux";
+                specialArgs = { inherit inputs; };
+                modules = [
+                    ./hosts/server/default.nix
+                ];
+            };
+
             nixosConfigurations.router = nixos-raspberrypi.lib.nixosSystem {
                 specialArgs = {
                     inherit nixos-raspberrypi;
