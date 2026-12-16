@@ -4,6 +4,7 @@
 }:
 
 let
+    acceptedKeyTypes = [ "ssh-mldsa44-ed25519" ];
     hosts."cache.remasteredarch.net" = {
         order = 100;
         User = "builder";
@@ -12,10 +13,10 @@ let
         # Only use the specified identity, don't query the SSH agent.
         IdentitiesOnly = true;
 
-        HostKeyAlgorithms = [ "ssh-mldsa44-ed25519" ];
-        PubkeyAcceptedAlgorithms = [ "ssh-mldsa44-ed25519" ];
-        CASignatureAlgorithms = [ "ssh-mldsa44-ed25519" ];
-        HostbasedAcceptedAlgorithms = [ "ssh-mldsa44-ed25519" ];
+        HostKeyAlgorithms = builtins.toString acceptedKeyTypes;
+        PubkeyAcceptedAlgorithms = builtins.toString acceptedKeyTypes;
+        CASignatureAlgorithms = builtins.toString acceptedKeyTypes;
+        HostbasedAcceptedAlgorithms = builtins.toString acceptedKeyTypes;
     };
 
     # This is ported essentially verbatim from
@@ -67,10 +68,9 @@ in
                     # Emulated.
                     "aarch64-linux"
                 ];
-                system = "x86_64-linux";
                 # SSH protocol custom to Nix that does something unspecified to avoid `trusted-users`.
                 protocol = "ssh-ng";
-                maxJobs = 3;
+                maxJobs = 8;
                 # Approximately.
                 speedFactor = 5;
                 # Just a guess.
@@ -88,8 +88,8 @@ in
         distributedBuilds = true;
 
         settings = {
-            extra-substituters = [ "ssh-ng://cache.remasteredarch.net" ];
-            extra-trusted-public-keys = [
+            substituters = [ "ssh-ng://cache.remasteredarch.net" ];
+            trusted-public-keys = [
                 "cache.remasteredarch.net-1:IcFR6VpLqRwbxkHQqO/qMivGY6hi/Zu7o++qsxn5UhU="
             ];
         };

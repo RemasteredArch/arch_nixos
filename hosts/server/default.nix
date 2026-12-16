@@ -29,15 +29,35 @@
         fsType = "ext4";
     };
 
-    users.users.builder = {
-        isSystemUser = true;
-        createHome = true;
-        openssh.authorizedKeys.keys = [
-            (import ../../common/public-keys.nix)."builder@cache.remasteredarch.net"
+    boot.binfmt = {
+        # Prefer to statically load the emulators into the Kernel to support Docker.
+        preferStaticEmulators = true;
+        # Install emulators (mostly QEMU) for the specified architectures.
+        emulatedSystems = [
+            "aarch64-linux" # AKA `arm64`.
         ];
     };
 
-    nix.settings.secret-key-files = [ "/root/cache.remasteredarch.net-1.priv.pem" ];
+    users.users.builder = {
+        group = "builder";
+        isSystemUser = true;
+        createHome = false;
+        openssh.authorizedKeys.keys = [
+            (import ../../common/public-keys.nix)."builder@cache.remasteredarch.net"
+        ];
+        shell = pkgs.bashInteractive;
+    };
+    users.groups.builder = { };
+    services.openssh.settings.AllowUsers = [ "builder" ];
+
+    nix.settings = {
+        secret-key-files = [ "/root/cache.remasteredarch.net-1.priv.pem" ];
+
+        substituters = [ "https://nixos-raspberrypi.cachix.org" ];
+        trusted-public-keys = [
+            "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
+        ];
+    };
 
     virtualisation.docker.enable = true;
 }
