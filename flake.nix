@@ -89,6 +89,7 @@
                     ./hosts/router/raspberry-pi.nix
                     ./hosts/router/disko.nix
                     ./hosts/router/networking.nix
+                    ./common/use-remote-builder.nix
                     ./common/hosts/server/configuration.nix
                     { services.networking.dhcpServer = false; }
                 ];
