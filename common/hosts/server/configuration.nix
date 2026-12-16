@@ -32,7 +32,7 @@
             zip
         ];
         openssh.authorizedKeys.keys = [
-            (import ../../common/public-keys.nix)."arch@remasteredarch.net"
+            (import ../../public-keys.nix)."arch@remasteredarch.net"
         ];
     };
 
