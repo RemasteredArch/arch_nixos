@@ -29,5 +29,15 @@
         fsType = "ext4";
     };
 
+    users.users.builder = {
+        isSystemUser = true;
+        createHome = true;
+        openssh.authorizedKeys.keys = [
+            (import ../../common/public-keys.nix)."builder@cache.remasteredarch.net"
+        ];
+    };
+
+    nix.settings.secret-key-files = [ "/root/cache.remasteredarch.net-1.priv.pem" ];
+
     virtualisation.docker.enable = true;
 }

@@ -150,6 +150,7 @@ let
         in
         {
             hostname = "arch-server";
+            extraHostnames = [ "cache.remasteredarch.net" ];
             primaryEthernetIf = ob-eth;
             systemdLinks = generateSystemdLinks physicalIfs;
 
@@ -191,9 +192,9 @@ in
 
     hostsFileEntries = shallowMerge (
         builtins.map (
-            { hostname, primaryEthernetIf, ... }:
+            host@{ hostname, primaryEthernetIf, ... }:
             {
-                ${primaryEthernetIf.ipv4} = [ hostname ];
+                ${primaryEthernetIf.ipv4} = [ hostname ] ++ host.extraHostnames or [ ];
             }
         ) hostsWithStaticIpv4
     );
